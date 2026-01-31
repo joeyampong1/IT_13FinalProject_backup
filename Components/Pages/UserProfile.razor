@@ -1,0 +1,291 @@
+@page "/user-profile"
+@page "/{role}user-profile"
+@layout Layout.DashboardLayout
+
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@inject NavigationManager Navigation
+
+<div class="dashboard-page up-page">
+    <header class="dashboard-header">
+        <div>
+            <h1 class="dashboard-title">User Profile</h1>
+            <p class="dashboard-subtitle">Welcome back @(string.IsNullOrEmpty(Role) ? "User" : Role)!</p>
+        </div>
+
+        <div class="dashboard-user-info">
+            <span class="dashboard-user-email">admin@gmail.com</span>
+            <div class="dashboard-user-avatar">U</div>
+            <span class="dashboard-user-name">Admin</span>
+        </div>
+    </header>
+
+    <section class="up-main">
+        <div class="up-topbar">
+            <div class="up-userchip">
+                <div class="up-userchip-avatar">JD</div>
+                <div class="up-userchip-text">
+                    <div class="up-userchip-name">Juan Dela Cruz</div>
+                    <div class="up-userchip-email">juan.delacruz@gmail.com</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="up-card">
+            <div class="up-card-inner">
+                <div class="up-left">
+                    <div class="up-photo-container">
+                        <div class="up-photo-frame">
+                            @if (HasProfileImage)
+                            {
+                                <!-- Show the profile image if exists -->
+                                <img src="@ProfileImageUrl" class="up-profile-image" alt="Image Profile" />
+                                <div class="up-photo-icons">
+                                    <!-- These 3 raw icons appear only when image is set -->
+                                    <span class="up-photo-icon-raw" @onclick="ChangeImage" title="Change Image">✎</span>
+                                    <span class="up-photo-icon-raw" @onclick="ViewImage" title="View Image">👁</span>
+                                    <span class="up-photo-icon-raw" @onclick="RemoveImage" title="Remove Image">🗑</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- Show the plus icon and alternative text when no image -->
+                                <div class="up-photo-content">
+                                    <div class="up-photo-icon"></div>
+                                    <div class="up-photo-alt-text">Image Profile</div>
+
+                                    @if (HasSelectedImage)
+                                    {
+                                        <!-- Set icon appears automatically after selecting a file -->
+                                        <div class="up-set-icon-container">
+                                            <span class="up-set-icon-raw" @onclick="SetAsProfileImage" title="Set as Profile">✓</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+
+
+                        <div class="up-upload-row">
+                            <InputFile OnChange="OnProfileImageSelected" />
+                            @if (_selectedFileName != null)
+                            {
+                                <span class="up-selected-file">@_selectedFileName</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="up-right">
+                    <div class="up-field-row">
+                        <span class="up-field-label up-field-label-name">Name:</span>
+                        <span class="up-field-value up-name">Juan Dela Cruz</span>
+                    </div>
+                    <div class="up-field-row"><span class="up-field-label">Email:</span> <a href="mailto:juan.delacruz@gmail.com" class="up-field-link">juan.delacruz@gmail.com</a></div>
+                    <div class="up-field-row"><span class="up-field-label">Username:</span> <span class="up-field-value">@(string.IsNullOrEmpty(Role) ? "User" : Role)1</span></div>
+                    <div class="up-field-row"><span class="up-field-label">Pass:</span> <span class="up-field-value">•••••</span></div>
+                    <div class="up-field-row"><span class="up-field-label">Role:</span> <span class="up-field-value">@(string.IsNullOrEmpty(Role) ? "User" : Role)</span></div>
+
+                    <div class="up-actions">
+                        <button type="button" class="up-action-link" @onclick="() => ShowMoreDetails = true">Add more details</button>
+                        <button type="button" class="up-action-link" @onclick="() => ShowEditDetails = true">Edit details</button>
+                        <button type="button" class="up-action-link" @onclick="() => ShowResetOptions = true">Reset Credentials</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <!-- More Details Modal -->
+    @if (ShowMoreDetails)
+    {
+        <div class="up-more-overlay">
+            <div class="up-more-panel">
+                <h2 class="up-more-title">More Details</h2>
+                <div class="up-more-fields">
+                    <input class="up-more-input" placeholder="Address" />
+                    <input class="up-more-input" placeholder="Contact" />
+                    <input class="up-more-input" placeholder="Nationality" />
+                    <input class="up-more-input" placeholder="Profession" />
+                    <input class="up-more-input" placeholder="Socialization" />
+                    <input class="up-more-input" placeholder="License No." />
+                    <input class="up-more-input" placeholder="Date of Birth" />
+                    <select class="up-more-input">
+                        <option value="" disabled selected>Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="up-more-actions">
+                    <button type="button" class="up-more-btn up-more-cancel" @onclick="() => ShowMoreDetails = false">Cancel</button>
+                    <button type="button" class="up-more-btn up-more-save" @onclick="SaveMoreDetails">Save</button>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <!-- Edit Details Modal -->
+    @if (ShowEditDetails)
+    {
+        <div class="up-more-overlay">
+            <div class="up-more-panel">
+                <h2 class="up-more-title">Edit Details</h2>
+                <div class="up-more-fields">
+                    <input class="up-more-input" placeholder="Name" value="Juan Dela Cruz" />
+                    <input class="up-more-input" placeholder="Email" value="juan.delacruz@gmail.com" />
+                    <input class="up-more-input" placeholder="Contact" />
+                </div>
+                <div class="up-more-actions">
+                    <button type="button" class="up-more-btn up-more-cancel" @onclick="() => ShowEditDetails = false">Cancel</button>
+                    <button type="button" class="up-more-btn up-more-save" @onclick="SaveEditDetails">Save</button>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <!-- Reset Options Modal -->
+    @if (ShowResetOptions)
+    {
+        <div class="up-more-overlay">
+            <div class="up-more-panel">
+                <h2 class="up-more-title">Reset Credentials</h2>
+                <div class="up-reset-options">
+                    <button type="button" class="up-reset-option-btn" @onclick="() => { ShowResetOptions = false; ShowChangeUsername = true; }">Change Username</button>
+                    <button type="button" class="up-reset-option-btn" @onclick="() => { ShowResetOptions = false; ShowChangePassword = true; }">Change Password</button>
+                </div>
+                <div class="up-more-actions">
+                    <button type="button" class="up-more-btn up-more-cancel" @onclick="() => ShowResetOptions = false">Cancel</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Change Username Modal -->
+    @if (ShowChangeUsername)
+    {
+        <div class="up-more-overlay">
+            <div class="up-more-panel">
+                <h2 class="up-more-title">Change Username</h2>
+                <div class="up-more-fields">
+                    <input class="up-more-input" placeholder="Current username" />
+                    <input class="up-more-input" placeholder="New username" />
+                    <input class="up-more-input" placeholder="Confirm new username" />
+                </div>
+                <div class="up-more-actions">
+                    <button type="button" class="up-more-btn up-more-cancel" @onclick="() => ShowChangeUsername = false">Cancel</button>
+                    <button type="button" class="up-more-btn up-more-save" @onclick="SaveChangeUsername">Save</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Change Password Modal -->
+    @if (ShowChangePassword)
+    {
+        <div class="up-more-overlay">
+            <div class="up-more-panel">
+                <h2 class="up-more-title">Change Password</h2>
+                <div class="up-more-fields">
+                    <input type="password" class="up-more-input" placeholder="Current password" />
+                    <input type="password" class="up-more-input" placeholder="New password" />
+                    <input type="password" class="up-more-input" placeholder="Confirm new password" />
+                </div>
+                <div class="up-more-actions">
+                    <button type="button" class="up-more-btn up-more-cancel" @onclick="() => ShowChangePassword = false">Cancel</button>
+                    <button type="button" class="up-more-btn up-more-save" @onclick="SaveChangePassword">Save</button>
+                </div>
+            </div>
+        </div>
+    }
+
+   
+
+
+</div>
+
+@code {
+    [Parameter]
+    public string? Role { get; set; }
+
+    [Parameter]
+    public EventCallback<string> RoleChanged { get; set; }
+
+    // State variables
+    private bool ShowMoreDetails { get; set; }
+    private bool ShowEditDetails { get; set; }
+    private bool ShowResetOptions { get; set; }
+    private bool ShowChangePassword { get; set; }
+    private bool ShowChangeUsername { get; set; }
+    private bool ShowImageViewer { get; set; } // Added for image viewer modal
+
+    private string? _selectedFileName;
+    private string? ProfileImageUrl { get; set; } // Added for profile image URL
+
+    // Computed properties
+    private bool HasProfileImage => !string.IsNullOrEmpty(ProfileImageUrl);
+    private bool HasSelectedImage => !string.IsNullOrEmpty(_selectedFileName);
+
+    // Methods
+    private void OnProfileImageSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        _selectedFileName = file?.Name;
+
+        
+    }
+
+    private void SetAsProfileImage()
+    {
+        var imageUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        ProfileImageUrl = imageUrl;
+        _selectedFileName = null;
+    }
+
+    private void ChangeImage()
+    {
+        // Reset to allow selecting new image
+        _selectedFileName = null;
+        ProfileImageUrl = null;
+    }
+
+    private void ViewImage()
+    {
+        ShowImageViewer = true;
+    }
+
+    private void RemoveImage()
+    {
+        ProfileImageUrl = null;
+        _selectedFileName = null;
+        // In real app, also delete from server
+    }
+
+    private void SaveMoreDetails()
+    {
+        ShowMoreDetails = false;
+    }
+
+    private void SaveEditDetails()
+    {
+        ShowEditDetails = false;
+    }
+
+    private void SaveChangeUsername()
+    {
+        ShowChangeUsername = false;
+    }
+
+    private void SaveChangePassword()
+    {
+        ShowChangePassword = false;
+    }
+}
